@@ -1,0 +1,12 @@
+{
+  "name": "todo-app-example",
+  "private": true,
+  "description": "A tiny todo app with a Playwright spec, used as the example for the Playwright test reviewer.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  }
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Todos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; }
+    .todo.done label { text-decoration: line-through; color: #888; }
+    .filters button[aria-pressed="true"] { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Todos</h1>
+  <input id="new-todo" placeholder="What needs to be done?" aria-label="New todo">
+  <p id="error" role="alert" hidden></p>
+  <p id="empty" hidden>Nothing to do.</p>
+  <ul id="list"></ul>
+  <footer>
+    <span id="count"></span>
+    <span class="filters">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="active" aria-pressed="false">Active</button>
+      <button data-filter="completed" aria-pressed="false">Completed</button>
+    </span>
+  </footer>
+
+  <script>
+    let todos = [];
+    let filter = 'all';
+
+    async function load() {
+      const res = await fetch('/api/todos');
+      todos = await res.json();
+      render();
+    }
+
+    async function addTodo(title) {
+      const res = await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title }),
+      });
+      const error = document.getElementById('error');
+      if (!res.ok) {
+        error.textContent = 'Please type a todo first.';
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+      todos.push(await res.json());
+      render();
+    }
+
+    async function toggleTodo(id) {
+      const todo = todos.find((t) => t.id === id);
+      const res = await fetch(`/api/todos/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ done: !todo.done }),
+      });
+      Object.assign(todo, await res.json());
+      render();
+    }
+
+    async function removeTodo(id) {
+      await fetch(`/api/todos/${id}`, { method: 'DELETE' });
+      todos = todos.filter((t) => t.id !== id);
+      render();
+    }
+
+    function visibleTodos() {
+      if (filter === 'active') return todos.filter((t) => !t.done);
+      if (filter === 'completed') return todos.filter((t) => t.done);
+      return todos;
+    }
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      for (const todo of visibleTodos()) {
+        const li = document.createElement('li');
+        li.className = 'todo' + (todo.done ? ' done' : '');
+        li.dataset.id = todo.id;
+
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = todo.done;
+        box.setAttribute('aria-label', `Complete ${todo.title}`);
+        box.addEventListener('change', () => toggleTodo(todo.id));
+
+        const label = document.createElement('label');
+        label.textContent = todo.title;
+
+        const del = document.createElement('button');
+        del.className = 'delete';
+        del.textContent = 'Delete';
+        del.setAttribute('aria-label', `Delete ${todo.title}`);
+        del.addEventListener('click', () => removeTodo(todo.id));
+
+        li.append(box, label, del);
+        list.append(li);
+      }
+      const left = todos.filter((t) => !t.done).length;
+      document.getElementById('count').textContent = `${left} ${left === 1 ? 'item' : 'items'} left`;
+      document.getElementById('empty').hidden = todos.length > 0;
+    }
+
+    document.getElementById('new-todo').addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter') return;
+      await addTodo(e.target.value);
+      e.target.value = '';
+    });
+
+    for (const button of document.querySelectorAll('.filters button')) {
+      button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        for (const b of document.querySelectorAll('.filters button')) {
+          b.setAttribute('aria-pressed', String(b === button));
+        }
+        render();
+      });
+    }
+
+    load();
+  </script>
+</body>
+</html>
