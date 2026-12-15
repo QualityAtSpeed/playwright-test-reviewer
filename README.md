@@ -110,8 +110,8 @@ tag or commit to the `source`.
 As a plugin the names get a prefix: the agent is `playwright-test-reviewer:playwright-test-reviewer` and the thorough
 review is `/playwright-test-reviewer:thorough-review`. A plain "review tests/e2e/login.spec.js" still finds the agent.
 
-The plugin uses the default project layout from the agent (specs in `tests/e2e/`, source in `src/`). If yours is
-different, copy the files instead, as below.
+The plugin uses the default project layout (specs in `tests/e2e/`, source in `src/`). If yours is different, add a
+project file (below).
 
 ### By copying the files
 
@@ -122,8 +122,20 @@ Copy the agent and the skill into your project:
 .claude/skills/thorough-review/
 ```
 
-Then open the agent file and adjust the paths to your project: where your specs live (default `tests/e2e/`), your
-helpers and fixtures, and where the application source is. The reviewer uses these to read along.
+If your layout differs from the default, add a project file (below) rather than editing the agent, so you can take
+a new version of the agent as it is.
+
+### The project file
+
+The reviewer first reads `.claude/playwright-test-reviewer.project.md` in your repo, if it's there. Commit it, so
+everyone gets the same review. It has two parts:
+
+- **Layout:** a table with the same rows as the defaults in the agent. A row you leave out keeps its default.
+- **Rules:** anything the reviewer should know about your project: shared helpers it should expect specs to use, where
+  requirements live, which code is server-side, conventions for test data.
+
+The project file adds context. It can't change the report, the fixed severities, or the rule that the reviewer only
+gives advice. See [`examples/playwright-test-reviewer.project.md`](examples/playwright-test-reviewer.project.md).
 
 ## Usage
 
@@ -195,7 +207,8 @@ Measured on three specs:
 | `.claude/agents/playwright-test-reviewer.md` | The reviewer |
 | `.claude/skills/thorough-review/` | The thorough review: three runs, merging, re-reading |
 | `docs/verifying-findings.md` | How to check a finding and prove a fix |
-| `examples/` | A small todo app, a spec, the reviewer's report on it and the findings checked |
+| `.claude-plugin/` | The plugin and marketplace manifests |
+| `examples/` | A small todo app, a spec, the reviewer's report on it and the findings checked, and an example project file |
 | `LICENSE` | MIT |
 
 ## License
