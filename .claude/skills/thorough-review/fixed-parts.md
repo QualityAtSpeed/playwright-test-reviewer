@@ -4,8 +4,11 @@ The thorough review reads the reports of the reviewer (`playwright-test-reviewer
 them. That's why the report is fixed. This file says what is fixed.
 
 **The skeleton is fixed.** Every report has the same headings in the same order, also when a part is empty (then it
-says "None."). That way you always know where to look, and merging reads in fixed places. There are three skeletons:
+says "None."). One exception: the collapsed block Reviewed and fine in the report of one run is not a heading and is
+dropped when empty. That way you always know where to look, and merging reads in fixed places. There are four
+skeletons:
 - **one run** of the reviewer: in the prompt of the reviewer, under "What you return";
+- **only intent and coverage** (`<base>-coverage.md`): in the prompt of the reviewer, step 7 of the Method;
 - **the merged report** (`…-merged.md`): in `merging.md`;
 - **the final report** (`<base>.md`): the skeleton of `…-merged.md`, updated according to step 4 of `SKILL.md`.
 
@@ -41,19 +44,19 @@ The skeleton, in this order: title, count sentence, `## Top priority` (at most 3
 | Reviewed and fine | Collapsed block with that name; dropped when empty | Counts as "ok" for Mixed |
 | `### Per test` | A table, separate from the findings. A line that is only here is not a judgement. | Merging doesn't count such a line as "ok"; that's why the table stays separate |
 
-**The task for the reviewer.** The words "without intent and coverage" and "only intent and coverage" in the task work
-as a switch. The first leaves out the two headings and the two columns for intent and coverage. The second gives only
-that part, without findings.
+**The task for the reviewer.** The words "without intent and coverage" in the task work as a switch: they leave out
+the two headings and the two columns for intent and coverage. The other switch is under 2.
 
 ## 2. The report "only intent and coverage"
 
-Step 4 of `SKILL.md` takes from it:
+With the words "only intent and coverage" in the task the reviewer gives only this part, without findings, in the
+short skeleton from step 7 of its Method. Step 4 of `SKILL.md` takes from it:
 
 | Part | What is fixed |
 | --- | --- |
 | The table `\| Spec \| Intent: deviates \| Coverage: gaps \|` | The two columns with these names. They go to the table at the top of the final report. |
 | Per spec `## <spec>` with the headings `### Intent: …` and `### Coverage: …` | Two separate parts per spec. They are put unchanged under the spec in the final report. |
-| Intent: per test `yes`, `partly` or `no` | Determines the count "deviates" (`<n> of <m> tests`) |
+| Intent: per test `yes`, `partly` or `no` | Determines the count "deviates" (`<n> of <m> tests`): `partly` and `no` count, and the number of `partly` goes after it, e.g. `2 of 7 tests (1 partly)` |
 | Coverage: at most 3 gaps, plus "Plus <n> smaller gaps" | Determines the count `3 (+1)` |
 
 ## 3. The merged report and the final report
@@ -62,9 +65,10 @@ The skeleton is in `merging.md`. Step 4 of `SKILL.md` updates `…-merged.md` in
 - the count sentence (high, medium and low), with "(merged from 3 runs)" and in the final report "(merged from 3 runs,
   re-read)";
 - **Top priority**: only high, at most 5, never pad, with the votes;
-- per spec the same headings as for one run, with per finding the line **Votes:** in the form `<n> of 3 runs (high,
-  not seen, high)`, after which after the re-read `· re-read: the problem holds` or `· re-read: the test catches it`
-  comes;
+- per spec the same headings as for one run, with a shorter Per test table (columns Line, Test (short) and Findings)
+  and without the block Reviewed and fine (that only counts as the vote `fine`); per finding the line **Votes:** in the
+  form `<n> of 3 runs (high, not seen, high)`, after which after the re-read `· re-read: the problem holds` or
+  `· re-read: the test catches it` comes;
 - `## Accounting` with `### Votes` (the votes table: run 1, run 2, run 3, the outcome and "Fix from"), `### Re-read`
   and `### Not in the report`;
 - in `…-merged.md`: `## Worklists` with `### Seen once`, `### Mixed` and `### Split`. Step 4 processes and removes them;
