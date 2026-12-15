@@ -105,6 +105,8 @@ review tests/e2e/login.spec.js
 Review at most five specs at a time. The more specs, the less attention each one gets; with more than five, the
 reviewer suggests a selection first.
 
+After a quick review, Claude reminds you that `/thorough-review` exists for more detail.
+
 The report is saved as `test-reviews/<date>-<name>.md`. You may want to add `test-reviews/` to your `.gitignore`.
 
 ### Reading the report
