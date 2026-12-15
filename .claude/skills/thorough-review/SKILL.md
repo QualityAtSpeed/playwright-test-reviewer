@@ -5,7 +5,8 @@ description: Thorough review of Playwright specs - runs the reviewer three times
 
 # Thorough review
 
-A normal review is one run of the agent `playwright-test-reviewer`. It finds the most important things, but misses
+A normal review is one run of the agent `playwright-test-reviewer` (installed as a plugin:
+`playwright-test-reviewer:playwright-test-reviewer`). It finds the most important things, but misses
 some per run and doesn't give the same severity every time. The thorough review makes up for that with three separate
 runs and two short steps. Intent (does each test match its source) and coverage (which behaviour has no test yet) get
 one fourth run of their own: those are suggestions, nobody votes on them.
@@ -41,14 +42,14 @@ requested spec without its own `## <spec>`, findings without the fixed heading),
 
 ## Step 2: merging
 
-Start one agent (general-purpose) with the instructions in `merging.md` (in the folder of this skill; give the full
+Start one agent (general-purpose) with the instructions in `${CLAUDE_SKILL_DIR}/merging.md` (give the full
 path), the three paths of the runs, and as output `<base>-merged.md` and `<base>-reread-questions.md`. That agent reads
 only the three reports, no code.
 
 ## Step 3: re-reading
 
 If `<base>-reread-questions.md` has at least one question, read that file yourself and start one agent
-(general-purpose) with the instructions in `reread.md` (in the folder of this skill; give the full path), the repo and
+(general-purpose) with the instructions in `${CLAUDE_SKILL_DIR}/reread.md` (give the full path), the repo and
 the questions **literally in the task**. Tell it not to read anything in `test-reviews/`: it must look for itself,
 without the judgements of the runs. Save the answer that comes back unchanged as `<base>-reread.md`, as with the runs
 in step 1. No questions: skip this step.
@@ -118,5 +119,5 @@ gaps". Don't summarise the report otherwise. The intermediate files stay.
 
 ## Maintenance
 
-If you change the report of the reviewer or of this skill: first read `fixed-parts.md` (in the folder of this skill).
+If you change the report of the reviewer or of this skill: first read `${CLAUDE_SKILL_DIR}/fixed-parts.md`.
 It says which parts of the report are fixed because merging and re-reading use them.
