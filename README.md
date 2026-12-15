@@ -77,6 +77,44 @@ pitfalls to watch for.
 
 ## Installation
 
+### As a plugin
+
+This repo is a Claude Code plugin and its own marketplace. In Claude Code:
+
+```
+/plugin marketplace add QualityAtSpeed/playwright-test-reviewer
+/plugin install playwright-test-reviewer@playwright-test-reviewer
+```
+
+To give everyone who works on your project the reviewer, add this to the project's `.claude/settings.json`:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "playwright-test-reviewer": {
+      "source": { "source": "github", "repo": "QualityAtSpeed/playwright-test-reviewer" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "playwright-test-reviewer@playwright-test-reviewer": true
+  }
+}
+```
+
+Each person then installs it once per clone, after trusting the folder:
+`claude plugin install playwright-test-reviewer@playwright-test-reviewer --scope project`. Without `autoUpdate`,
+updates come with `/plugin marketplace update playwright-test-reviewer`. To stay on one version, add `"ref"` with a
+tag or commit to the `source`.
+
+As a plugin the names get a prefix: the agent is `playwright-test-reviewer:playwright-test-reviewer` and the thorough
+review is `/playwright-test-reviewer:thorough-review`. A plain "review tests/e2e/login.spec.js" still finds the agent.
+
+The plugin uses the default project layout from the agent (specs in `tests/e2e/`, source in `src/`). If yours is
+different, copy the files instead, as below.
+
+### By copying the files
+
 Copy the agent and the skill into your project:
 
 ```

@@ -1,0 +1,12 @@
+{
+  "name": "playwright-test-reviewer",
+  "owner": { "name": "Quality at Speed" },
+  "description": "The Playwright Test Reviewer as a Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "playwright-test-reviewer",
+      "source": "./",
+      "description": "Reviews Playwright specs for tests you can't trust, plus a thorough review: three runs merged by voting."
+    }
+  ]
+}
