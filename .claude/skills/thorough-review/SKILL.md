@@ -1,6 +1,6 @@
 ---
 name: thorough-review
-description: Thorough review of Playwright specs - runs the reviewer three times, merges the reports by voting and has the findings only one run saw re-read. Intent and coverage get one separate run. Only use when the user asks for it ("thorough review", "/thorough-review"), for example for a large PR that changes many tests. A normal review stays one run of playwright-test-reviewer. Costs about 5 times as much as one run.
+description: Thorough review of Playwright specs - runs the reviewer three times, merges the reports by voting and has the findings only one run saw re-read. Intent and coverage get one separate run. Only use when the user asks for it ("thorough review", "/thorough-review"). Meant for a spec you're going to improve, or a PR that changes many tests. A normal review stays one run of playwright-test-reviewer, for every PR that touches tests and to explore a spec. Costs about 5 times as much as one run.
 ---
 
 # Thorough review
@@ -12,6 +12,9 @@ one fourth run of their own: those are suggestions, nobody votes on them.
 
 **Cost:** about 750k tokens and 6 minutes for 3 specs (measured: four runs of ~155k at the same time, merging ~75k,
 re-reading ~55k). One normal run on 3 specs: ~155k and 4 minutes. Say up front in one sentence what it costs.
+
+**When:** a normal review for every PR that touches tests and to explore a spec; a thorough review for a spec you're
+going to improve, or a PR that changes many tests.
 
 ## Preparation
 

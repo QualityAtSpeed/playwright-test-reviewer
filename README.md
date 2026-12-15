@@ -97,15 +97,15 @@ review tests/e2e/login.spec.js
 
 | You want | Ask for |
 | --- | --- |
-| A quick review: one run, a few minutes. Good for a pull request or to explore a spec. | `review tests/e2e/<spec>.spec.js` |
-| A thorough review: three runs merged by voting, a re-read of what only one run saw, and a separate run for intent and coverage. About five times the cost. Use it for a spec you're going to improve. | `/thorough-review tests/e2e/<spec>.spec.js` |
+| A quick review: one run, about 4 minutes. Use it for every pull request that touches tests, and to explore a spec. | `review tests/e2e/<spec>.spec.js` |
+| A thorough review: three runs merged by voting, a re-read of what only one run saw, and a separate run for intent and coverage. About five times the cost. Use it for a spec you're going to improve, or a pull request that changes many tests. | `/thorough-review tests/e2e/<spec>.spec.js` |
 | Only intent and coverage | `review tests/e2e/<spec>.spec.js, only intent and coverage` |
 | Only the problems | `review tests/e2e/<spec>.spec.js, without intent and coverage` |
 
 Review at most five specs at a time. The more specs, the less attention each one gets; with more than five, the
 reviewer suggests a selection first.
 
-After a quick review, Claude reminds you that `/thorough-review` exists for more detail.
+After a quick review, Claude reminds you that `/thorough-review` exists for more detail, and when it's worth it.
 
 The report is saved as `test-reviews/<date>-<name>.md`. You may want to add `test-reviews/` to your `.gitignore`.
 
