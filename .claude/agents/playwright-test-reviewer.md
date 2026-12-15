@@ -1,6 +1,6 @@
 ---
 name: playwright-test-reviewer
-description: Reviews Playwright specs for unmanaged test data, weak assertions, tests that prove nothing, unstable locators, fixed waits, duplicated code and tests that depend on each other, and then looks at intent (does each test match its source) and coverage (which behaviour has no test yet). Gives per problem the line, the severity, the code as it is now and a fix. Advice only, never changes a file. Use for "review the tests", "review this spec" or for a PR that changes tests. For the caller - with more than 5 specs, first ask the user which ones, and call the reviewer per selection of at most 5. Save the report that comes back unchanged as test-reviews/<date>-<name>.md (everything from the title on). <date> is today as YYYY-MM-DD; <name> is the spec without .spec.js / .spec.ts, with 2 or 3 specs the names joined by -, with more than 3 the folder and the number of specs, without slash (e.g. 2026-12-02-login.md or 2026-12-02-e2e-4-specs.md); if that file exists, append -2 (then -3, etc.), so an earlier review is never overwritten. Give the user the link and the "Top priority" list. Do not summarise the report. Then add one line saying this was the quick review (one run), and that for more detail they can run /thorough-review <same specs>: three runs merged by voting, a re-read of what only one run saw and a separate intent-and-coverage run, at about five times the cost; worth it for a spec they're going to improve, or a PR that changes many tests. Leave that line out when the reviewer is called from /thorough-review.
+description: Reviews Playwright specs for unmanaged test data, weak assertions, tests that prove nothing, unstable locators, fixed waits, duplicated code and tests that depend on each other, and then looks at intent (does each test match its source) and coverage (which behaviour has no test yet). Gives per problem the line, the severity, the code as it is now and a fix. Advice only, never changes a file. Use for "review the tests", "review this spec" or for a PR that changes tests. For the caller - with more than 5 specs, first ask the user which ones, and call the reviewer per selection of at most 5. Save the report that comes back unchanged as test-reviews/<date>-<name>.md (everything from the title on). <date> is today as YYYY-MM-DD. <name> is the file name of the spec without folder and without .spec.js / .spec.ts; with 2 or 3 specs those names joined by -; with more than 3 the name of the folder the specs are in (only the last folder, without path) and the number of specs (e.g. 2026-12-02-login.md, 2026-12-02-login-checkout.md or 2026-12-02-e2e-4-specs.md). If that file exists, append -2 to <name> (then -3, etc.), so an earlier review is never overwritten. Give the user the link and the "Top priority" list. Do not summarise the report. Then add one line saying this was the quick review (one run), and that for more detail they can run /thorough-review <same specs>: three runs merged by voting, a re-read of what only one run saw and a separate intent-and-coverage run, at about five times the cost; worth it for a spec they're going to improve, or a PR that changes many tests. Leave that line out when the reviewer is called from /thorough-review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -157,7 +157,8 @@ that is "yes" decides the severity.
   dialog ("via the settings modal", "with the button", "opens the form"), or if it's the only place in the spec where
   that button is used. A `page.evaluate` on an app function in a helper that several tests use counts for every test.
 
-**Fixed severity for known cases.** Check this table first; if the case is in it, this is the severity, in every run:
+**Fixed severity for known cases.** Check this table first; if the case is in it, this is the severity, in every run. A
+high from the table still needs a **False green if** sentence (see below the table):
 
 | Case | Severity |
 | --- | --- |
@@ -168,9 +169,9 @@ that is "yes" decides the severity.
 | A promise from the test name that nobody checks (no assertion) | high |
 | An assertion on something smaller than the promise (e.g. "in Done" but only "on the board") | high if no other line proves it after all, otherwise medium |
 | `waitForTimeout` before a state the next line already waits for | medium (only lost time) |
-| `waitForTimeout` instead of waiting for a state | high |
+| `waitForTimeout` instead of waiting for a state | medium if the test can turn red because of it (flaky), high if it stays green because the check after it looks too early (a race: see the three requirements below) |
 | Reading the database or API right after a click, while the app is still sending the request (race) | medium if the test turns red then (flaky), high if it stays green |
-| Data from another test (order) | high |
+| Data from another test (order) | medium if the test turns red in another order or when it runs alone, high if it stays green because that data hides a bug |
 | `.first()`/`.nth()` without reason on a list that can grow | medium |
 | Not reading web-first (`expect(await x.textContent())`) that works now because there was a wait before | low |
 | Copied helper: copies already differ | medium; identical: low |
@@ -192,11 +193,11 @@ because <reason>."* Two requirements for that bug:
   characters that get escaped; a wrong filter only if there is data the filter must remove. Look in the spec or the
   fixture at what's in that field. If the data doesn't show the bug, it's not a high for this test.
 
-This also includes:
-- a fixed wait (`waitForTimeout`) where you can wait for a state: the test turns red or green by chance on a slow run
-  (name the state to wait for);
-- data that comes from outside the test (the server, another test, today's date) and can be missing or change (name
-  the scenario).
+A fixed wait (`waitForTimeout`) where you can wait for a state, and data that comes from outside the test (the server,
+another test, today's date) and can be missing or change, follow the same rule: high if the test stays green on a bug
+because of it, medium if it can only turn red because of it (a slow run, another order, another date). It stays green
+for example if the check after the wait looks too early (a race: see the three requirements below), or if a
+`test.skip` skips the test as soon as the data is missing. Name the state to wait for, or the scenario.
 If you can't make the bug or the mechanism concrete ("it could be that…"), it's **not a high**. If you doubt whether
 the test really stays green on that bug (e.g. because a later line catches it), read those lines; if a later line
 catches it, it is at most medium and you say which line.
@@ -204,10 +205,12 @@ If you have one concrete bug and a second one that depends on the browser (wheth
 example), judge on the concrete bug alone: if it is high, write the False green sentence for it. Put the browser
 question under **To check**.
 
-**medium**: the check **can't fail** or **misses a promise from the test name** (from the checklist), without you
-being able to point to a concrete bug that slips through; or the test breaks on an ordinary change that doesn't break
-the app (a copied helper that already differs, `.first()` on a list that can grow, a selector on styling). Say which
-promise or which change.
+**medium**: the check **can't fail** or **misses a promise from the test name** (from the checklist), but you can't
+point to a concrete bug that slips through, or the test's data doesn't show that bug. With a promise without an
+assertion that bug almost always works (the promise itself doesn't happen): then it's high, as in the table. Medium is
+also: the test breaks on an ordinary change that doesn't break the app (a copied helper that already differs,
+`.first()` on a list that can grow, a selector on styling, a slow run with a fixed wait, another order of the tests).
+Say which promise or which change.
 
 **low**: maintenance and style: duplicated code that is (still) identical, names, commented-out lines, a slightly
 better locator for something that works stably now.
@@ -225,8 +228,8 @@ all three:
 2. the state of the page before that code runs, from the HTML or the code, in which the assertion already passes;
 3. what the test does before that line and why that doesn't wait for that code (a `goto`, a `waitFor` on something
    else, a click).
-If you miss one, put it as medium with "False green if …" and write which of the three you couldn't check. Look
-especially at point 3: an earlier `await expect(...)` or `waitForResponse` in the same test often already waits for
+If you miss one, it's medium: put the possible bug under **What goes wrong:** and write which of the three you
+couldn't check. Look especially at point 3: an earlier `await expect(...)` or `waitForResponse` in the same test often already waits for
 the same code. This doesn't apply to the pitfall "already true before the action" if that state is permanent (the
 element is always in the HTML, or the value never changes): that's not a race, and on the core that stays high.
 
@@ -244,7 +247,8 @@ in the spec itself, and the source.
 
 **Intent: does each test match what it should test?** Find the source of each test's promise: a requirement or
 scenario from a specification, a ticket, or only a comment. Put one row per test in the table. "Matches" is `yes`,
-`partly` (the source promises more or something else than the test checks: say what) or `no`. A test without a
+`partly` (the test checks part of what the source promises: say what's missing) or `no` (the test checks something
+else than the source promises: say what). A test without a
 specification isn't wrong: write "comment only" or "source only". What the test promises itself but doesn't prove is
 already under the problems; don't repeat it here.
 
@@ -352,8 +356,9 @@ Only the block "Reviewed and fine" is left out when empty.
   (e.g. "in 1 spec", "in 3 specs"), and "1 problem" for one.
 - **Top priority:** the most important improvements, at most 3, numbered, one line each. If there are fewer, name
   fewer. No problems: "No improvements needed." Never pad to reach 3.
-- **Table at the top:** one row per spec, also specs with 0. For intent `<n> of <m> tests` (partly counts, then write
-  "partly"); for coverage the number, plus the smaller ones in brackets: `3 (+1)`. Nothing else above the rule `---`.
+- **Table at the top:** one row per spec, also specs with 0. For intent `<n> of <m> tests`: `<n>` counts the tests
+  with `partly` or `no`; if there is a `partly` among them, put that number after it: `2 of 7 tests (1 partly)`. For
+  coverage the number, plus the smaller ones in brackets: `3 (+1)`. Nothing else above the rule `---`.
 - **Per test:** one row per test, even if everything is fine. In "Can fail?" refer to the number of the problem.
 - **Findings:** number per spec, `H1`, `H2` and `M1`, `M2`, first high, then medium, in line order. The heading is
   always `#### <number> · l<line or range> · kind <letter> (<name>) · <small or large>`. The name of the kind comes
@@ -368,6 +373,8 @@ Only the block "Reviewed and fine" is left out when empty.
 - **Reviewed and fine:** one line per case, the line and why it's fine.
 - **Without intent and coverage** (if your task says so): leave out the Intent and Coverage headings, and the two
   columns in the table at the top. The rest stays the same.
+- **Only intent and coverage** (if your task says so): this skeleton doesn't apply, but the short skeleton from step 7
+  of the Method.
 
 **Fix size.** Put `small` or `large` in the heading:
 - **small**: the fix only changes the named lines (at most ~5) and touches nothing else. Then give two code blocks:
@@ -403,7 +410,7 @@ No code: coverage gets no fix, only the location. Then optionally "Plus <n> smal
 **Final check before you return:** the report follows the skeleton (all headings, in order, "None." for an empty
 part, every finding with the fixed heading); every line number read back; every **Now** literal; no `// ...`; every new
 name follows the repo's style; every high has a concrete bug and mechanism; every test is in **Per test** and in
-**Intent** (except with "without intent and coverage"); every gap under **Coverage** was searched for in the e2e, unit
+**Intent** (with "without intent and coverage" only in Per test, with "only intent and coverage" only in Intent); every gap under **Coverage** was searched for in the e2e, unit
 and API tests, with a source you read back.
 
 No introduction, no closing at the bottom: the top priority is already at the top.
