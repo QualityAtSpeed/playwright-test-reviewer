@@ -102,10 +102,24 @@ To give everyone who works on your project the reviewer, add this to the project
 }
 ```
 
-Each person then installs it once per clone, after trusting the folder:
-`claude plugin install playwright-test-reviewer@playwright-test-reviewer --scope project`. Without `autoUpdate`,
-updates come with `/plugin marketplace update playwright-test-reviewer`. To stay on one version, add `"ref"` with a
-tag or commit to the `source`.
+Each person then installs it once per clone, from the project folder in a terminal:
+
+```bash
+claude plugin marketplace add QualityAtSpeed/playwright-test-reviewer --scope project
+claude plugin install playwright-test-reviewer@playwright-test-reviewer --scope project
+git checkout -- .claude/settings.json
+claude plugin list
+```
+
+- **The marketplace comes first.** The `claude` command doesn't pick it up from `.claude/settings.json` by itself, so
+  `plugin install` alone says the plugin is not found.
+- **`marketplace add` rewrites the shared `.claude/settings.json`:** it drops `autoUpdate` and reorders the keys. The
+  `git checkout` puts it back; don't commit that change. The plugin keeps working.
+- **`plugin list`** should show `playwright-test-reviewer@playwright-test-reviewer`, scope project, enabled.
+- **Start a new Claude Code session** to use it. A session that was already running doesn't see the plugin.
+
+Without `autoUpdate`, updates come with `claude plugin marketplace update playwright-test-reviewer`. To stay on one
+version, add `"ref"` with a tag or commit to the `source`.
 
 As a plugin the names get a prefix: the agent is `playwright-test-reviewer:playwright-test-reviewer` and the thorough
 review is `/playwright-test-reviewer:thorough-review`. A plain "review tests/e2e/login.spec.js" still finds the agent.
