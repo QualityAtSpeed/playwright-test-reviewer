@@ -24,8 +24,8 @@ these defaults:
 | --- | --- | --- | --- |
 | local | named | quick, without intent and coverage | sonnet |
 | pr | changed | quick | sonnet |
-| coverage | named | only intent and coverage | sonnet |
-| impact | impact | only intent and coverage | sonnet |
+| coverage | named | only intent and coverage | opus |
+| impact | impact | only intent and coverage | opus |
 | new-spec | new | thorough | opus |
 | regression | all | thorough | opus |
 
