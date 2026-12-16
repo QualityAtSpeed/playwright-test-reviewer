@@ -189,18 +189,21 @@ Installed as a plugin: `/playwright-test-reviewer:review-preset pr`.
 | --- | --- | --- | --- | --- |
 | `local` | A quick look while you work | The ones you name | Quick, only the problems | Sonnet |
 | `pr` | A pull request | The specs changed on your branch | Quick | Sonnet |
-| `coverage` | Planning new tests | The ones you name | Only intent and coverage | Sonnet |
-| `impact` | A pull request that changes the app | The specs that test the app code changed on your branch | Only intent and coverage, starting with the changed behaviour | Sonnet |
+| `coverage` | Planning new tests | The ones you name | Only intent and coverage | Opus |
+| `impact` | A pull request that changes the app | The specs that test the app code changed on your branch | Only intent and coverage, starting with the changed behaviour | Opus |
 | `new-spec` | A new spec, before it's merged | The spec that's new on your branch | Thorough | Opus |
 | `regression` | The whole suite, now and then | All specs, in groups of 5, after you confirm the cost | Thorough | Opus |
 
 `impact` catches what `pr` can't see: a change in the app whose tests weren't touched. "Changed on your branch" means
 compared with `main` (or `master`), including uncommitted work.
 
-**Why these models.** Measured on ten specs of an application in use, three runs per model, against an answer key
-that was checked by hand: Sonnet and Opus found about as much, Opus raised the fewest false alarms, Haiku raised too
-many to trust, and Fable varied too much between runs. Sonnet is the default because it's about as good as Opus and
-faster; the thorough presets use Opus, where a false alarm costs the most time.
+**Why these models.** Measured on ten specs of an application in use, three runs per model. For the problems, against an
+answer key that was checked by hand: Sonnet and Opus found about as much, Opus raised the fewest false alarms, Haiku
+raised too many to trust, and Fable varied too much between runs. So the quick presets use Sonnet, which is about as
+good and faster, and the thorough presets use Opus, where a false alarm costs the most time. For intent and coverage,
+against ten faults planted on purpose (five tests removed, five tests changed so they no longer did what their name
+says): Opus found 8.7 of 10 on average and every removed test in every run, Fable 8.0, Sonnet 5.3 and Haiku 5.0. Sonnet
+missed about half of the removed tests. So `coverage` and `impact` use Opus.
 
 **Your own presets.** Add a section `## Presets` to the project file, with a table in the same form (Preset, Specs,
 Mode, Model). A row with the name of a default replaces it; a new name adds a preset. Specs: `named`, `changed`, `new`,
