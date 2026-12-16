@@ -214,6 +214,17 @@ behind does not count merged work as changed.
 
 Every report says under its title which model reviewed it.
 
+**When the model isn't available.** If a preset asks for a model you can't use, Claude Code doesn't always tell you:
+
+| Case | What happens | What the preset does |
+| --- | --- | --- |
+| Your organisation doesn't allow the model | The reviewer runs on another model, without an error | Warns in the first line of its answer which model reviewed instead, and keeps the report |
+| The API can't reach the model (no access) | The reviewer stops with an error, no report | Says so, and suggests another model or `session` |
+| Another provider (Bedrock, Vertex, Foundry) | `opus` or `sonnet` can mean an older model there | Warns, as in the first row, when the report names another model |
+
+The preset never switches to another model by itself. To use the model of your session, set the model of a preset to
+`session` in the project file.
+
 ### Reading the report
 
 | Section | What it means | What you do |
