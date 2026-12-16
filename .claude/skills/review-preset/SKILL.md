@@ -37,6 +37,24 @@ a preset, list the presets with one line each and stop. If the user names specs 
 every agent call (the `model` parameter of the Agent tool). If the Agent tool here can't take a model, or doesn't
 accept this one, review on the model you can use and say in one sentence which model actually reviewed.
 
+**When the model isn't available.** Claude Code doesn't always say so:
+- A model the user isn't allowed to use (an organisation's list of allowed models) runs the reviewer on another model
+  without an error: the newest allowed one of the same family, or the model of this session.
+- A model the API can't reach (no access, or it doesn't exist) stops the agent with an error, and there is no report.
+- On another provider (Bedrock, Vertex, Foundry) `opus` or `sonnet` can mean an older model, also without an error.
+
+So check every report: its line `Model: …` under the title names the model that actually reviewed (for the thorough
+review, the models of its runs). Compare it with the model of the preset by family and, for a full id, by version.
+- **The same:** nothing to say.
+- **Another model, or no line `Model:`:** say it in the first line of your answer, before the preset line:
+  `⚠ The preset asks for <model>, but <model in the report> reviewed it. The review may find less than the preset was
+  chosen for.` (without a line: `… but the report doesn't say which model reviewed it.`) Keep the report as it is.
+  Don't run it again on another model yourself.
+- **An error about the model** (for example `model_not_found`, "may not have access"): stop. Say which model the
+  preset asks for, that it isn't available here, and that the user can run the preset with another model, for example
+  `session`, or change the preset in the project file. Don't fall back to another model yourself.
+- **`session`:** nothing to compare.
+
 ## The specs
 
 The spec folder is the row "E2E specs" of the layout in the project file (default `tests/e2e/`); a spec ends in
