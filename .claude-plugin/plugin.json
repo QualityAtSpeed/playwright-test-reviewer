@@ -1,6 +1,6 @@
 {
   "name": "playwright-test-reviewer",
-  "description": "Reviews Playwright specs for tests you can't trust, plus a thorough review: three runs merged by voting.",
+  "description": "Reviews Playwright specs for tests you can't trust, plus a thorough review (three runs merged by voting) and presets per use.",
   "author": { "name": "Quality at Speed" },
   "homepage": "https://github.com/QualityAtSpeed/playwright-test-reviewer",
   "repository": "https://github.com/QualityAtSpeed/playwright-test-reviewer",
