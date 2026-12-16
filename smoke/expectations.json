@@ -1,0 +1,14 @@
+{
+  "spec": "examples/todo-app/tests/e2e/todos.spec.js",
+  "repo": "examples/todo-app",
+  "model": "sonnet",
+  "core": [
+    { "what": "counter only checks 'items left'", "lines": [40, 40] },
+    { "what": "Completed filter never checks the other todo is gone", "lines": [59, 59] },
+    { "what": "delete test never clicks the button", "lines": [67, 67] },
+    { "what": "empty state is already hidden before load", "lines": [74, 76] }
+  ],
+  "wait": { "what": "fixed wait before a one-shot count", "lines": [37, 39], "kind": "W", "severities": ["High", "Medium"] },
+  "sections": ["## Top priority", "### Per test", "### Intent", "### Coverage"],
+  "maxHigh": 5
+}
