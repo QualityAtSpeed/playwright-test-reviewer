@@ -37,6 +37,8 @@ A part without content gets "None." under its heading. It is the same skeleton a
 
 **<n> problems in <n> spec(s): <n> high, <n> medium, <n> low.** (merged from 3 runs)
 
+Model: <the Model line of the runs; if they differ, each with its count, e.g. claude-opus-5-5 (2 runs), claude-sonnet-5-5 (1 run)>.
+
 ## Top priority
 
 1. <spec> l<n>: <what to do, one line> (<n> of 3 runs).

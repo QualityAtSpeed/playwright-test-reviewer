@@ -142,11 +142,12 @@ a new version of the agent as it is.
 ### The project file
 
 The reviewer first reads `.claude/playwright-test-reviewer.project.md` in your repo, if it's there. Commit it, so
-everyone gets the same review. It has two parts:
+everyone gets the same review. It has these parts:
 
 - **Layout:** a table with the same rows as the defaults in the agent. A row you leave out keeps its default.
 - **Rules:** anything the reviewer should know about your project: shared helpers it should expect specs to use, where
   requirements live, which code is server-side, conventions for test data.
+- **Presets** (optional): your own presets, see [Presets](#presets).
 
 The project file adds context. It can't change the report, the fixed severities, or the rule that the reviewer only
 gives advice. See [`examples/playwright-test-reviewer.project.md`](examples/playwright-test-reviewer.project.md).
@@ -172,6 +173,43 @@ reviewer suggests a selection first.
 After a quick review, Claude reminds you that `/thorough-review` exists for more detail, and when it's worth it.
 
 The report is saved as `test-reviews/<date>-<name>.md`. You may want to add `test-reviews/` to your `.gitignore`.
+
+### Presets
+
+A preset fixes which specs, which mode and which model, so a team reviews the same way each time:
+
+```
+/review-preset pr
+/review-preset local tests/e2e/login.spec.js
+```
+
+Installed as a plugin: `/playwright-test-reviewer:review-preset pr`.
+
+| Preset | Use it for | Specs | Mode | Model |
+| --- | --- | --- | --- | --- |
+| `local` | A quick look while you work | The ones you name | Quick, only the problems | Sonnet |
+| `pr` | A pull request | The specs changed on your branch | Quick | Sonnet |
+| `coverage` | Planning new tests | The ones you name | Only intent and coverage | Sonnet |
+| `impact` | A pull request that changes the app | The specs that test the app code changed on your branch | Only intent and coverage, starting with the changed behaviour | Sonnet |
+| `new-spec` | A new spec, before it's merged | The spec that's new on your branch | Thorough | Opus |
+| `regression` | The whole suite, now and then | All specs, in groups of 5, after you confirm the cost | Thorough | Opus |
+
+`impact` catches what `pr` can't see: a change in the app whose tests weren't touched. "Changed on your branch" means
+compared with `main` (or `master`), including uncommitted work.
+
+**Why these models.** Measured on ten specs of an application in use, three runs per model, against an answer key
+that was checked by hand: Sonnet and Opus found about as much, Opus raised the fewest false alarms, Haiku raised too
+many to trust, and Fable varied too much between runs. Sonnet is the default because it's about as good as Opus and
+faster; the thorough presets use Opus, where a false alarm costs the most time.
+
+**Your own presets.** Add a section `## Presets` to the project file, with a table in the same form (Preset, Specs,
+Mode, Model). A row with the name of a default replaces it; a new name adds a preset. Specs: `named`, `changed`, `new`,
+`impact` or `all`. Mode: `quick`, `quick, without intent and coverage`, `only intent and coverage` or `thorough`. Model:
+`haiku`, `sonnet`, `opus`, `fable` or `session` (the model of your session). Under the table you can name another base
+branch: `Base branch: develop`. The presets compare with `origin/<base>` when it exists, so a local branch that is
+behind does not count merged work as changed.
+
+Every report says under its title which model reviewed it.
 
 ### Reading the report
 
@@ -220,6 +258,7 @@ Measured on three specs:
 | --- | --- |
 | `.claude/agents/playwright-test-reviewer.md` | The reviewer |
 | `.claude/skills/thorough-review/` | The thorough review: three runs, merging, re-reading |
+| `.claude/skills/review-preset/` | The presets |
 | `docs/verifying-findings.md` | How to check a finding and prove a fix |
 | `.claude-plugin/` | The plugin and marketplace manifests |
 | `examples/` | A small todo app, a spec, the reviewer's report on it and the findings checked, and an example project file |

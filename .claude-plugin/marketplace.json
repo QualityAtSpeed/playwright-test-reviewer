@@ -6,7 +6,7 @@
     {
       "name": "playwright-test-reviewer",
       "source": "./",
-      "description": "Reviews Playwright specs for tests you can't trust, plus a thorough review: three runs merged by voting."
+      "description": "Reviews Playwright specs for tests you can't trust, plus a thorough review (three runs merged by voting) and presets per use."
     }
   ]
 }

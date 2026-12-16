@@ -66,7 +66,7 @@ Below, "the source" means the application source folders from this table.
 7. **Intent and coverage**, only when the problems are done: see the chapter below. If your task says "without intent
    and coverage", skip this step and leave both parts and their columns out of the report.
    If it says "only intent and coverage", do step 1 (reading) and then only this step; don't look for problems. Your
-   report is then: the title `# Intent and coverage: <specs> (<date>)`, the table
+   report is then: the title `# Intent and coverage: <specs> (<date>)`, the line `Model: <the model you run on>.`, the table
    `| Spec | Intent: deviates | Coverage: gaps |`, a rule (`---`), and per spec (`## <spec>`) only the two parts as
    described below. Here too you start directly with the title.
 
@@ -288,6 +288,8 @@ Only the block "Reviewed and fine" is left out when empty.
 # Review: <specs> (<date>)
 
 **<n> problems in <n> spec(s): <n> high, <n> medium, <n> low.**
+
+Model: <the model you run on, as your system prompt names it, e.g. claude-sonnet-5-5>.
 
 ## Top priority
 

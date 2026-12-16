@@ -20,6 +20,8 @@ going to improve, or a PR that changes many tests.
 ## Preparation
 
 - Decide the specs. At most 5 per thorough review; with more, first ask the user which ones (as with a normal review).
+- **Model:** if the caller names a model (for example a preset of `review-preset`), pass it as the model of every
+  agent call below: the four runs, merging and re-reading. Otherwise give no model.
 - Choose a name and a date (today, `YYYY-MM-DD`). All files go into `test-reviews/` with as base
   `<date>-<name>-thorough`. If a file already exists, append `-2` (then `-3`); never overwrite anything.
 
