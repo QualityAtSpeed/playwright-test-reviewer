@@ -92,6 +92,18 @@ export function checkReport(report, exp) {
   // 4. At most maxHigh High findings; an extra High beyond the expected ones is a warning.
   if (highs.length > exp.maxHigh) fail(`${highs.length} High findings, at most ${exp.maxHigh}`);
   else pass(`${highs.length} High findings (at most ${exp.maxHigh})`);
+
+  // 5. No High on a line that is known to be fine (a false positive from before).
+  for (const bad of exp.forbidden ?? []) {
+    const hit = highs.find((f) => !used.has(f) && overlaps(f, bad.lines));
+    if (hit) {
+      used.add(hit);
+      fail(`false positive ${hit.id} at ${at(hit)}: ${bad.what}`);
+    } else {
+      pass(`no High on ${range(bad.lines)}: ${bad.what}`);
+    }
+  }
+
   for (const f of highs.filter((h) => !used.has(h))) {
     warn(`extra High ${f.id} at ${at(f)} (kind ${f.kind}): not one of the expected findings, check it by hand`);
   }

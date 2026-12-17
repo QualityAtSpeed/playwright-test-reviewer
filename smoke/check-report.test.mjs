@@ -31,12 +31,21 @@ test('baseline runs 2 and 3 pass without warnings', () => {
   }
 });
 
-test('baseline run 1 passes with one warning for the extra High at l27', () => {
+test('baseline run 1 fails only on the false positive at l27', () => {
   const r = checkReport(run(1), exp);
+  assert.equal(r.ok, false);
+  const fails = statuses(r, 'fail');
+  assert.equal(fails.length, 1);
+  assert.match(fails[0], /^false positive H1 at l27/);
+  assert.deepEqual(statuses(r, 'warn'), []);
+});
+
+test('an extra High on a line that is not forbidden is only a warning', () => {
+  const r = checkReport(run(1).replace('#### H1 · l27', '#### H1 · l20'), exp);
   assert.equal(r.ok, true, statuses(r, 'fail').join('; '));
   const warns = statuses(r, 'warn');
   assert.equal(warns.length, 1);
-  assert.match(warns[0], /H1 at l27/);
+  assert.match(warns[0], /H1 at l20/);
 });
 
 test('the Opus reference meets the findings bar (fixed wait as High) but has no model line', () => {

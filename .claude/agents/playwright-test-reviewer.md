@@ -133,6 +133,12 @@ without proof, or with proof that can't fail, is a problem (kind B or A) and als
 - **Order locators** (`.nth()`, `.first()`) when the test is about order (sorting, search results).
 - **Note: `.first()` is the first match in the DOM, visible or not.** It doesn't mean "at least one visible". If the
   test means a visible one, the fix is `locator.filter({ visible: true }).first()` (in recent Playwright versions).
+- **A text, value or count check on `getByRole` without `toBeVisible()`.** `getByRole` skips hidden elements (`hidden`,
+  `display: none`, `visibility: hidden`, `aria-hidden`) unless it has `includeHidden: true`. So
+  `expect(page.getByRole('alert')).toHaveText('…')` turns red when the alert stays hidden: don't report a missing
+  visibility check. This holds only for `getByRole`, and only for assertions that need a match (not `toHaveCount(0)`,
+  `toBeHidden` or `.not`). `locator('#error')`, `getByText`, `getByLabel` and `getByTestId` do match hidden elements:
+  there `toHaveText` passes on a message nobody sees, and if the test name promises it is shown, that is a problem.
 - **A fixed wait** when the time itself is tested and the code says so, or a bounded wait for something that must
   *not* happen.
 - **`page.evaluate`** for what Playwright really can't do directly (layout sizes like `getBoundingClientRect` against

@@ -9,6 +9,9 @@
     { "what": "empty state is already hidden before load", "lines": [74, 76] }
   ],
   "wait": { "what": "fixed wait before a one-shot count", "lines": [37, 39], "kind": "W", "severities": ["High", "Medium"] },
+  "forbidden": [
+    { "what": "getByRole skips a hidden alert, so toHaveText does prove it is shown", "lines": [27, 27] }
+  ],
   "sections": ["## Top priority", "### Per test", "### Intent", "### Coverage"],
   "maxHigh": 5
 }

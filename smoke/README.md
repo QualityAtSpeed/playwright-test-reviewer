@@ -24,8 +24,9 @@ From `expectations.json`. A report passes when:
 3. The line `Model:` names Sonnet, and the sections Top priority, Per test, Intent and Coverage are there.
 4. There are at most **5 High** findings. A High that isn't one of the expected findings is a **warning**: check it by
    hand. One finding never counts for two expectations.
+5. There is no High on a line in `forbidden`: a false positive from before that must not come back. Now that is l27.
 
-Fails 1, 2 or 3? Then the change isn't ready to merge.
+Fails one of these? Then the change isn't ready to merge.
 
 ## Why this bar, and why Sonnet
 
@@ -44,8 +45,9 @@ Sonnet always finds the fixed wait, but as Medium. In the Opus reference (`examp
 is a difference between models, not a mistake, so both count.
 
 The extra High in run 1 was wrong: it said `toHaveText` passes on a hidden alert, but `getByRole` skips hidden elements,
-so the test does turn red. One run in three is too often to ignore, so an extra High gives a warning, and the false
-positive is on the reviewer's todo list.
+so the test does turn red. The reviewer now has a rule for that, and l27 is in `forbidden`, so run 1 fails the bar today.
+With the rule, five Sonnet runs in a row passed without a High on l27 (17-12-2026). On a copy of the spec with
+`locator('#error')`, which does match a hidden element, three of three runs still reported l27 as High, as they should.
 
 This is a smoke test, not an evaluation: one run on one spec, which catches a change that breaks the reviewer, not a
 small drift in quality. Before a release, run the presets on their own models as well (see `/review-preset`).
