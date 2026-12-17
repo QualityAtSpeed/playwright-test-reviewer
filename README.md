@@ -257,6 +257,9 @@ As a final check, on three real specs from an application in use:
 
 That's a small sample. The lesson so far: act on a high finding, check a medium one first.
 
+Before a change is merged, a [smoke test](smoke/README.md) reviews the example spec on Sonnet and checks the report
+against a fixed bar: `bash smoke/run.sh`, about a minute.
+
 ## Cost
 
 Measured on three specs:
@@ -275,6 +278,7 @@ Measured on three specs:
 | `.claude/skills/review-preset/` | The presets |
 | `docs/verifying-findings.md` | How to check a finding and prove a fix |
 | `.claude-plugin/` | The plugin and marketplace manifests |
+| `smoke/` | The smoke test: one review of the example spec, checked against a fixed bar |
 | `examples/` | A small todo app, a spec, the reviewer's report on it and the findings checked, and an example project file |
 | `LICENSE` | MIT |
 
