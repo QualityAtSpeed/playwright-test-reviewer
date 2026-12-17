@@ -17,7 +17,7 @@ fi
 
 command -v claude >/dev/null || { echo "smoke: the claude CLI is not on PATH" >&2; exit 2; }
 mkdir -p "$smoke/out"
-report="$smoke/out/$(date +%Y-%m-%d-%H%M%S)-todos.md"
+report="$smoke/out/$(date +%Y-%m-%d-%H%M%S)-$$-todos.md"
 
 echo "smoke: reviewing examples/todo-app/tests/e2e/todos.spec.js on sonnet (about a minute)..."
 # --setting-sources project: leave out the user settings, so an installed copy of the plugin doesn't load next to
