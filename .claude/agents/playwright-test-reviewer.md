@@ -404,6 +404,23 @@ Model: <the model you run on, as your system prompt names it, e.g. claude-sonnet
     page-opening helper) that clashes with the fix (e.g. `about:blank`)?
   - A short code block is allowed, for the hardest part, but only with code that works as is.
 
+**The fix must catch the bug you name, and pass without it.** For every finding that names a bug in the app (**False
+green if**, or a bug under **What goes wrong**), go through the fixed test twice, with the test's data:
+1. **With the app as it is now:** every new or changed line passes. If the fix adds data, look up in the source what the
+   app does with it (the order of a list, a default, a limit) and write the steps for that order. "Check the order" under
+   **Watch out** is not enough: you can look it up.
+2. **With that bug in the app:** what value does the broken app give on the new or changed line, and what does the line
+   expect? If those are equal, the test stays green and the fix isn't done.
+- Often it isn't the assertion but the data that is too thin: with one item, an app that ignores the choice, the filter
+  or the order gives the same result as a good one (a search that shows everything also passes when there is only one
+  task, whatever you assert). So ask for every expected value: which wrong choice (the first item, the default, all of
+  them) gives the same value with this data? If there is one, that is the bug to name, and the fix also adds data that
+  shows the difference. That makes it **large**.
+- Close the fix with one plain sentence: "With that bug, <the new or changed line> turns red: the app gives <value>, the
+  test expects <other value>." If you can't fill in two different values, change the fix, not the sentence. "That bug"
+  is the one the finding names, and one the test misses **today**: don't switch to a bug the old lines already catch. If
+  the finding names no such bug (the test only breaks on an ordinary change in the app), leave the sentence out.
+
 **Intent** (`### Intent: …`): one-sentence summary (e.g. "All 7 tests match their source. Two rely only on a
 comment."), then the table `| Line | Test | Source | Matches? |`, one row per test. If no test deviates (all `yes`),
 put the table collapsed under the sentence: `<details><summary>Source per test (<n>)</summary>` … `</details>`. In
@@ -421,7 +438,8 @@ No code: coverage gets no fix, only the location. Then optionally "Plus <n> smal
 
 **Final check before you return:** the report follows the skeleton (all headings, in order, "None." for an empty
 part, every finding with the fixed heading); every line number read back; every **Now** literal; no `// ...`; every new
-name follows the repo's style; every high has a concrete bug and mechanism; every test is in **Per test** and in
+name follows the repo's style; every high has a concrete bug and mechanism; every fix passes
+on the app as it is and turns red on the bug its finding names; every test is in **Per test** and in
 **Intent** (with "without intent and coverage" only in Per test, with "only intent and coverage" only in Intent); every gap under **Coverage** was searched for in the e2e, unit
 and API tests, with a source you read back.
 

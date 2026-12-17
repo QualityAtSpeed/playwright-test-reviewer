@@ -38,7 +38,7 @@ The skeleton, in this order: title, count sentence, `## Top priority` (at most 3
 | **Problem:** | On every finding | Naming the finding briefly in the lists |
 | For high **False green if** | A concrete bug in the app and the line that still passes | Seen once, Split and the re-read questions (the possible bug) |
 | For medium **What goes wrong:** | The scenario | Naming the finding briefly |
-| The fix | For `small`: **Now** (literal, with line number) and **Better**. For `large`: **Steps** and **Watch out**. | Copied literally; the thorough review invents no code |
+| The fix | For `small`: **Now** (literal, with line number) and **Better**. For `large`: **Steps** and **Watch out**. The closing sentence "With that bug, … turns red" belongs to the fix. | Copied literally; the thorough review invents no code |
 | `### Low` | Collapsed, one line per point: `l<n> · <X> (<name>) · <half a sentence>`, at most 5 | The list of low with 2 or 3 votes; low with 1 vote is only counted |
 | `### To check` | One line per case | Counts as "ok" (no vote for a problem); with 2 or more runs to To check |
 | Reviewed and fine | Collapsed block with that name; dropped when empty | Counts as "ok" for Mixed |
