@@ -99,6 +99,10 @@ Then:
   it (and don't count it anymore).
 - **To check:** if the To check part of a spec has no points, put "None." directly under the heading, also if Intent
   and Coverage follow.
+- **Fix against the bug:** for every finding the re-read raised or added, the bug and the fix can come from different
+  places. Read the spec and the source, and go through the fix with the test's data: does it pass on the app as it is,
+  and does a new or changed line turn red with the bug from **False green if** (or **What goes wrong**)? If not, keep the fix as it is and put one line under it: "**Note:**
+  this fix isn't complete: <why>. <what is missing, e.g. a second item that isn't the first>."
 - **Numbers:** renumber the findings per spec (H1, H2, M1, …, in line order), and in the Per test table update
   the column "Findings" (from the skeleton in `merging.md`).
 - **Top:** update the count sentence (append "(merged from 3 runs, re-read)"), the table and Top priority. A finding
@@ -108,7 +112,8 @@ Then:
 
 Give the user the link to `<base>.md`, the "Top priority" list and one line: "3 runs, <n> findings with 2 or 3 votes,
 <m> from one run, <g> mixed and <v> split re-read (<k> dropped or raised); intent: <a> tests deviate, coverage: <d>
-gaps". Don't summarise the report otherwise. The intermediate files stay.
+gaps". Count `<n>` and `<m>` from the rows of the votes table (low points aren't in it and don't count). Don't
+summarise the report otherwise. The intermediate files stay.
 
 ## What this doesn't solve
 
